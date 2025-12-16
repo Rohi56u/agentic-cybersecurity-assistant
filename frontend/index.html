@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agentic Cybersecurity Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 4px solid #00d4ff;
+        }
+
+        header h1 {
+            color: #00d4ff;
+            margin-bottom: 5px;
+        }
+
+        header p {
+            color: #a0a0a0;
+            font-size: 14px;
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(45, 45, 68, 0.8);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(0, 212, 255, 0.5);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.1);
+        }
+
+        .card h2 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-icon {
+            width: 24px;
+            height: 24px;
+            background: rgba(0, 212, 255, 0.2);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #b0b0b0;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 4px;
+            color: #e0e0e0;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input[type="text"]:focus,
+        input[type="file"]:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #00d4ff;
+            box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
+            color: #000;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 212, 255, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .results-section {
+            background: rgba(45, 45, 68, 0.8);
+            border: 1px solid rgba(0, 212, 255, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .result-item {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 15px;
+            border-left: 3px solid #00d4ff;
+        }
+
+        .result-item h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+        }
+
+        .risk-score {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: 600;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .risk-score.low {
+            background: rgba(0, 255, 0, 0.2);
+            color: #00ff00;
+        }
+
+        .risk-score.medium {
+            background: rgba(255, 165, 0, 0.2);
+            color: #ffa500;
+        }
+
+        .risk-score.high {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff0000;
+        }
+
+        .risk-score.critical {
+            background: rgba(255, 0, 0, 0.3);
+            color: #ff4444;
+        }
+
+        .recommendations {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+        }
+
+        .recommendations h4 {
+            color: #ffa500;
+            margin-bottom: 10px;
+        }
+
+        .recommendations ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .recommendations li {
+            padding: 5px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .recommendations li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #ffa500;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid rgba(0, 212, 255, 0.2);
+            border-top: 3px solid #00d4ff;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error {
+            background: rgba(255, 0, 0, 0.1);
+            border: 1px solid rgba(255, 0, 0, 0.3);
+            color: #ff6666;
+            padding: 15px;
+            border-radius: 4px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .error.active {
+            display: block;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 4px;
+            text-align: center;
+            border-left: 3px solid #00d4ff;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #a0a0a0;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.2);
+        }
+
+        .tab {
+            padding: 10px 20px;
+            background: transparent;
+            color: #a0a0a0;
+            border: none;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+            width: auto;
+        }
+
+        .tab:hover {
+            color: #00d4ff;
+        }
+
+        .tab.active {
+            color: #00d4ff;
+            border-bottom-color: #00d4ff;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 15px;
+            }
+
+            header h1 {
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ Agentic Cybersecurity Assistant</h1>
+            <p>Multi-agent system for security analysis and incident response</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card">
+                <div class="value" id="totalAnalyses">0</div>
+                <div class="label">Total Analyses</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="completedAnalyses">0</div>
+                <div class="label">Completed</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="failedAnalyses">0</div>
+                <div class="label">Failed</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="processingAnalyses">0</div>
+                <div class="label">Processing</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('file')">File Analysis</button>
+            <button class="tab" onclick="switchTab('url')">URL Analysis</button>
+            <button class="tab" onclick="switchTab('logs')">Log Analysis</button>
+            <button class="tab" onclick="switchTab('agent')">Agent Analysis</button>
+            <button class="tab" onclick="switchTab('search')">Knowledge Base</button>
+        </div>
+
+        <div class="dashboard">
+            <!-- File Analysis -->
+            <div id="file" class="tab-content active card">
+                <h2><span class="card-icon">📄</span>File Analysis</h2>
+                <div class="form-group">
+                    <label>Upload File</label>
+                    <input type="file" id="fileInput" accept=".txt,.log,.json,.csv,.pdf,.md">
+                </div>
+                <button onclick="analyzeFile()">Analyze File</button>
+                <div class="loading" id="fileLoading">
+                    <div class="spinner"></div>
+                    <p>Analyzing file...</p>
+                </div>
+                <div class="error" id="fileError"></div>
+            </div>
+
+            <!-- URL Analysis -->
+            <div id="url" class="tab-content card" style="display: none;">
+                <h2><span class="card-icon">🔗</span>URL Analysis</h2>
+                <div class="form-group">
+                    <label>Enter URL</label>
+                    <input type="text" id="urlInput" placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label>
+                        <input type="checkbox" id="checkReputation" checked> Check Reputation
+                    </label>
+                </div>
+                <button onclick="analyzeURL()">Analyze URL</button>
+                <div class="loading" id="urlLoading">
+                    <div class="spinner"></div>
+                    <p>Analyzing URL...</p>
+                </div>
+                <div class="error" id="urlError"></div>
+            </div>
+
+            <!-- Log Analysis -->
+            <div id="logs" class="tab-content card" style="display: none;">
+                <h2><span class="card-icon">📋</span>Log Analysis</h2>
+                <div class="form-group">
+                    <label>Paste Log Content</label>
+                    <textarea id="logInput" placeholder="Paste your system logs here..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Log Type</label>
+                    <select id="logType">
+                        <option value="system">System Logs</option>
+                        <option value="application">Application Logs</option>
+                        <option value="security">Security Logs</option>
+                        <option value="web">Web Server Logs</option>
+                    </select>
+                </div>
+                <button onclick="analyzeLogs()">Analyze Logs</button>
+                <div class="loading" id="logsLoading">
+                    <div class="spinner"></div>
+                    <p>Analyzing logs...</p>
+                </div>
+                <div class="error" id="logsError"></div>
+            </div>
+
+            <!-- Agent Analysis -->
+            <div id="agent" class="tab-content card" style="display: none;">
+                <h2><span class="card-icon">🤖</span>Agent Analysis</h2>
+                <div class="form-group">
+                    <label>Security Task</label>
+                    <textarea id="agentTask" placeholder="Describe your security concern or task..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Analysis Type</label>
+                    <select id="analysisType">
+                        <option value="comprehensive">Comprehensive</option>
+                        <option value="quick">Quick Assessment</option>
+                        <option value="threat_hunting">Threat Hunting</option>
+                    </select>
+                </div>
+                <button onclick="runAgentAnalysis()">Run Analysis</button>
+                <div class="loading" id="agentLoading">
+                    <div class="spinner"></div>
+                    <p>Running multi-agent analysis...</p>
+                </div>
+                <div class="error" id="agentError"></div>
+            </div>
+
+            <!-- Knowledge Base Search -->
+            <div id="search" class="tab-content card" style="display: none;">
+                <h2><span class="card-icon">🔍</span>Knowledge Base</h2>
+                <div class="form-group">
+                    <label>Search Query</label>
+                    <input type="text" id="searchQuery" placeholder="Search cybersecurity topics...">
+                </div>
+                <div class="form-group">
+                    <label>Results Limit</label>
+                    <select id="searchLimit">
+                        <option value="5">5 Results</option>
+                        <option value="10">10 Results</option>
+                        <option value="15">15 Results</option>
+                    </select>
+                </div>
+                <button onclick="searchKnowledgeBase()">Search</button>
+                <div class="loading" id="searchLoading">
+                    <div class="spinner"></div>
+                    <p>Searching knowledge base...</p>
+                </div>
+                <div class="error" id="searchError"></div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="results-section" id="resultsSection">
+            <h2>Analysis Results</h2>
+            <div id="resultsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:8000';
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+                tab.style.display = 'none';
+            });
+
+            // Show selected tab
+            const tab = document.getElementById(tabName);
+            if (tab) {
+                tab.classList.add('active');
+                tab.style.display = 'block';
+            }
+
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        async function analyzeFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+
+            if (!file) {
+                showError('fileError', 'Please select a file');
+                return;
+            }
+
+            showLoading('fileLoading', true);
+            showError('fileError', null);
+
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+
+                const response = await fetch(`${API_BASE_URL}/api/analyze/file`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'File analysis failed');
+                }
+
+                const result = await response.json();
+                displayResults(result);
+                updateStats();
+            } catch (error) {
+                showError('fileError', error.message);
+            } finally {
+                showLoading('fileLoading', false);
+            }
+        }
+
+        async function analyzeURL() {
+            const url = document.getElementById('urlInput').value;
+            const checkReputation = document.getElementById('checkReputation').checked;
+
+            if (!url) {
+                showError('urlError', 'Please enter a URL');
+                return;
+            }
+
+            showLoading('urlLoading', true);
+            showError('urlError', null);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/analyze/url`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        url: url,
+                        check_reputation: checkReputation
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'URL analysis failed');
+                }
+
+                const result = await response.json();
+                displayResults(result);
+                updateStats();
+            } catch (error) {
+                showError('urlError', error.message);
+            } finally {
+                showLoading('urlLoading', false);
+            }
+        }
+
+        async function analyzeLogs() {
+            const logContent = document.getElementById('logInput').value;
+            const logType = document.getElementById('logType').value;
+
+            if (!logContent) {
+                showError('logsError', 'Please paste log content');
+                return;
+            }
+
+            showLoading('logsLoading', true);
+            showError('logsError', null);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/analyze/logs`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        log_content: logContent,
+                        log_type: logType
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Log analysis failed');
+                }
+
+                const result = await response.json();
+                displayResults(result);
+                updateStats();
+            } catch (error) {
+                showError('logsError', error.message);
+            } finally {
+                showLoading('logsLoading', false);
+            }
+        }
+
+        async function runAgentAnalysis() {
+            const task = document.getElementById('agentTask').value;
+            const analysisType = document.getElementById('analysisType').value;
+
+            if (!task) {
+                showError('agentError', 'Please describe a security task');
+                return;
+            }
+
+            showLoading('agentLoading', true);
+            showError('agentError', null);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/analyze/agent`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        task: task,
+                        analysis_type: analysisType
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Agent analysis failed');
+                }
+
+                const result = await response.json();
+                showMessage('agentLoading', `Analysis started. ID: ${result.analysis_id}`);
+
+                // Poll for results
+                pollResults(result.analysis_id);
+            } catch (error) {
+                showError('agentError', error.message);
+            } finally {
+                showLoading('agentLoading', false);
+            }
+        }
+
+        async function searchKnowledgeBase() {
+            const query = document.getElementById('searchQuery').value;
+            const limit = document.getElementById('searchLimit').value;
+
+            if (!query) {
+                showError('searchError', 'Please enter a search query');
+                return;
+            }
+
+            showLoading('searchLoading', true);
+            showError('searchError', null);
+
+            try {
+                const response = await fetch(
+                    `${API_BASE_URL}/api/knowledge-base/search?query=${encodeURIComponent(query)}&limit=${limit}`
+                );
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Search failed');
+                }
+
+                const result = await response.json();
+                displaySearchResults(result);
+            } catch (error) {
+                showError('searchError', error.message);
+            } finally {
+                showLoading('searchLoading', false);
+            }
+        }
+
+        function displayResults(result) {
+            const section = document.getElementById('resultsSection');
+            const content = document.getElementById('resultsContent');
+
+            let html = `
+                <div class="result-item">
+                    <h3>Analysis ID: ${result.analysis_id}</h3>
+                    <p><strong>Status:</strong> ${result.status}</p>
+                    <p><strong>Timestamp:</strong> ${result.timestamp}</p>
+            `;
+
+            if (result.results) {
+                const riskScore = result.results.risk_score || 0;
+                let riskLevel = 'low';
+                if (riskScore > 75) riskLevel = 'critical';
+                else if (riskScore > 50) riskLevel = 'high';
+                else if (riskScore > 25) riskLevel = 'medium';
+
+                html += `<span class="risk-score ${riskLevel}">Risk Score: ${riskScore}/100</span>`;
+
+                if (result.results.basic_analysis) {
+                    html += `<div style="margin-top: 15px;"><strong>Analysis Details:</strong><pre style="background: rgba(0,0,0,0.3); padding: 10px; border-radius: 4px; overflow-x: auto; font-size: 12px;">${JSON.stringify(result.results.basic_analysis, null, 2)}</pre></div>`;
+                }
+            }
+
+            if (result.recommendations && result.recommendations.length > 0) {
+                html += `
+                    <div class="recommendations">
+                        <h4>Recommendations</h4>
+                        <ul>
+                            ${result.recommendations.map(rec => `<li>${rec}</li>`).join('')}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+
+            content.innerHTML = html;
+            section.classList.add('active');
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displaySearchResults(result) {
+            const section = document.getElementById('resultsSection');
+            const content = document.getElementById('resultsContent');
+
+            let html = `
+                <div class="result-item">
+                    <h3>Search Results for: "${result.query}"</h3>
+                    <p><strong>Results Found:</strong> ${result.results_count}</p>
+            `;
+
+            if (result.results && result.results.length > 0) {
+                html += '<div style="margin-top: 15px;">';
+                result.results.forEach((item, index) => {
+                    html += `
+                        <div style="background: rgba(0,0,0,0.3); padding: 10px; margin-bottom: 10px; border-radius: 4px;">
+                            <strong>Result ${index + 1}</strong>
+                            <p>${item.content.substring(0, 200)}...</p>
+                            ${item.metadata ? `<small>Category: ${item.metadata.category || 'N/A'}</small>` : ''}
+                        </div>
+                    `;
+                });
+                html += '</div>';
+            }
+
+            html += '</div>';
+
+            content.innerHTML = html;
+            section.classList.add('active');
+            section.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function showLoading(elementId, show) {
+            const element = document.getElementById(elementId);
+            if (show) {
+                element.classList.add('active');
+            } else {
+                element.classList.remove('active');
+            }
+        }
+
+        function showError(elementId, message) {
+            const element = document.getElementById(elementId);
+            if (message) {
+                element.textContent = message;
+                element.classList.add('active');
+            } else {
+                element.classList.remove('active');
+            }
+        }
+
+        function showMessage(elementId, message) {
+            const element = document.getElementById(elementId);
+            const p = element.querySelector('p');
+            if (p) p.textContent = message;
+        }
+
+        async function pollResults(analysisId) {
+            const maxAttempts = 30;
+            let attempts = 0;
+
+            const poll = async () => {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/api/results/${analysisId}`);
+                    if (response.ok) {
+                        const result = await response.json();
+                        if (result.status === 'completed') {
+                            displayResults(result);
+                            return;
+                        }
+                    }
+                } catch (error) {
+                    console.error('Poll error:', error);
+                }
+
+                attempts++;
+                if (attempts < maxAttempts) {
+                    setTimeout(poll, 2000);
+                } else {
+                    showError('agentError', 'Analysis timeout');
+                }
+            };
+
+            poll();
+        }
+
+        async function updateStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/stats`);
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('totalAnalyses').textContent = stats.total_analyses;
+                    document.getElementById('completedAnalyses').textContent = stats.completed;
+                    document.getElementById('failedAnalyses').textContent = stats.failed;
+                    document.getElementById('processingAnalyses').textContent = stats.processing;
+                }
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+
+        // Update stats on page load and periodically
+        updateStats();
+        setInterval(updateStats, 5000);
+    </script>
+</body>
+</html>
